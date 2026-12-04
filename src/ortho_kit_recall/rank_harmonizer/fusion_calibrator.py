@@ -246,12 +246,18 @@ class ScaleInvariantFusionEngine:
                 + self._channel_quantile(vec_rank, vec_total)
             )
             anatomy_bonus = 0.08 if (tagged.anatomy != "unknown" and doc.anatomy == tagged.anatomy) else 0.0
-            fused = self.rrf_weight * rrf_norm + self.quantile_weight * quant_avg + anatomy_bonus
+            base_fused = self.rrf_weight * rrf_norm + self.quantile_weight * quant_avg + anatomy_bonus
+
+            # 规格偏差两级裁决：软降级以惩罚项下调融合分，改变精排序（硬杀批号已在 M4 剔除）。
+            clearance = clearances[kit_id]
+            adjudication = clearance.spec_adjudication
+            spec_penalty = float(adjudication.rerank_penalty) if adjudication is not None else 0.0
+            spec_small_sample = bool(adjudication.small_sample) if adjudication is not None else False
+            fused = max(0.0, base_fused - spec_penalty)
 
             # 将融合分映射为未校准适配度 logit，再由温度缩放校准
             raw_logit = (fused - 0.52) * 5.2 + (0.6 if vec_raw >= 0.7 else -0.4)
             raw_prob, cal_prob = self.calibrator.calibrate_logit(raw_logit)
-            clearance = clearances[kit_id]
             ranked_items.append(
                 RankedKitCandidate(
                     kit_id=kit_id,
@@ -269,6 +275,8 @@ class ScaleInvariantFusionEngine:
                     calibrated_prob=cal_prob,
                     available_qty=clearance.total_available_qty,
                     spec_z_score=clearance.spec_summary.z_score,
+                    spec_rerank_penalty=spec_penalty,
+                    spec_small_sample=spec_small_sample,
                 )
             )
 

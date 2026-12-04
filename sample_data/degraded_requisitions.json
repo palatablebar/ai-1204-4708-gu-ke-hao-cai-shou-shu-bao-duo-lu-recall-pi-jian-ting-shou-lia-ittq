@@ -43,6 +43,12 @@
       "vendor_weights": {"V-DAZHOU": 0.7, "V-WEIGAO": 0.3},
       "requested_spec_mm": 4.5,
       "historical_spec_samples": [1000000004.4, 1000000004.5, 1000000004.6, 1000000004.5],
+      "historical_structured_samples": [
+        {"anatomy": "shoulder", "procedure_family": "sports_medicine", "material": "peek", "measured_spec": 1000000004.4},
+        {"anatomy": "shoulder", "procedure_family": "sports_medicine", "material": "peek", "measured_spec": 1000000004.5},
+        {"anatomy": "shoulder", "procedure_family": "sports_medicine", "material": "peek", "measured_spec": 1000000004.6},
+        {"anatomy": "shoulder", "procedure_family": "sports_medicine", "material": "peek", "measured_spec": 1000000004.5}
+      ],
       "relevant_kit_ids": []
     }
   ]

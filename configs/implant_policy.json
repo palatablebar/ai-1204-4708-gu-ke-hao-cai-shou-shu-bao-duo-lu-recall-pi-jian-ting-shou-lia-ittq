@@ -29,7 +29,11 @@
   "sterile_stock": {
     "min_shelf_life_days": 14,
     "max_spec_zscore": 3.2,
-    "default_reference_date": "2026-06-15"
+    "default_reference_date": "2026-06-15",
+    "spec_baseline_min_samples": 4,
+    "spec_soft_tolerance_mm": 2.0,
+    "spec_hard_tolerance_mm": 6.0,
+    "spec_rerank_penalty_weight": 0.18
   },
   "quota_policy": {
     "primary_vendor_share": 0.65,

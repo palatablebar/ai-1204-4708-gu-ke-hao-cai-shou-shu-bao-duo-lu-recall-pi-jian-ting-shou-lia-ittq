@@ -158,9 +158,16 @@ class ImplantLedger:
                     selected_kits_json TEXT NOT NULL,
                     blocked_kits_json TEXT NOT NULL,
                     metrics_json TEXT NOT NULL,
+                    spec_adjudications_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL
                 );
                 """
+            )
+            self._ensure_column(
+                conn,
+                table="compliance_receipts",
+                column="spec_adjudications_json",
+                ddl="ALTER TABLE compliance_receipts ADD COLUMN spec_adjudications_json TEXT NOT NULL DEFAULT '[]'",
             )
             row = conn.execute("SELECT singleton_id FROM ledger_state WHERE singleton_id = 1").fetchone()
             if row is None:
@@ -174,6 +181,19 @@ class ImplantLedger:
                     ("init-license", "init-stock", now),
                 )
             self._recompute_digests_locked(conn, bump_policy=False, bump_stock=False)
+
+    def _ensure_column(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        table: str,
+        column: str,
+        ddl: str,
+    ) -> None:
+        """对已存在的旧库做幂等列迁移，缺失列时补齐。"""
+        existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        if column not in existing:
+            conn.execute(ddl)
 
     def _compute_license_digest(self, conn: sqlite3.Connection) -> str:
         lic_rows = conn.execute(
@@ -519,8 +539,9 @@ class ImplantLedger:
                 """
                 INSERT OR REPLACE INTO compliance_receipts (
                     receipt_id, requisition_id, status_code, license_digest, stock_digest,
-                    cache_status, selected_kits_json, blocked_kits_json, metrics_json, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    cache_status, selected_kits_json, blocked_kits_json, metrics_json,
+                    spec_adjudications_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     receipt["receipt_id"],
@@ -532,6 +553,7 @@ class ImplantLedger:
                     json.dumps(receipt.get("selected_kits", []), ensure_ascii=False),
                     json.dumps(receipt.get("blocked_kits", []), ensure_ascii=False),
                     json.dumps(receipt.get("metrics", {}), ensure_ascii=False),
+                    json.dumps(receipt.get("spec_adjudications", []), ensure_ascii=False),
                     receipt.get("created_at", now),
                 ),
             )
@@ -552,5 +574,7 @@ class ImplantLedger:
                 item["selected_kits"] = json.loads(item.pop("selected_kits_json"))
                 item["blocked_kits"] = json.loads(item.pop("blocked_kits_json"))
                 item["metrics"] = json.loads(item.pop("metrics_json"))
+                raw_spec = item.pop("spec_adjudications_json", "[]")
+                item["spec_adjudications"] = json.loads(raw_spec) if raw_spec else []
                 result.append(item)
             return result

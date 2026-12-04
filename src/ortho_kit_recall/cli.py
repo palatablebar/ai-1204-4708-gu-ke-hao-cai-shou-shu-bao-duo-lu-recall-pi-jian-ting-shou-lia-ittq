@@ -61,6 +61,7 @@ class OrthoKitEngine:
             vector_top_k=int(bm25_cfg.get("vector_top_k", 15)),
         )
         self.catalog_recall.load_catalog_dict(self.catalog)
+        self.kit_docs = {doc.kit_id: doc for doc in self.catalog_recall.list_kits()}
 
         self.license_sentinel = LicenseSentinelService(
             ledger=self.ledger,
@@ -70,6 +71,10 @@ class OrthoKitEngine:
             ledger=self.ledger,
             min_shelf_life_days=int(stock_cfg.get("min_shelf_life_days", 14)),
             max_spec_zscore=float(stock_cfg.get("max_spec_zscore", 3.2)),
+            spec_baseline_min_samples=int(stock_cfg.get("spec_baseline_min_samples", 4)),
+            spec_soft_tolerance_mm=float(stock_cfg.get("spec_soft_tolerance_mm", 2.0)),
+            spec_hard_tolerance_mm=float(stock_cfg.get("spec_hard_tolerance_mm", 6.0)),
+            spec_rerank_penalty_weight=float(stock_cfg.get("spec_rerank_penalty_weight", 0.18)),
         )
         self.rank_harmonizer = RankHarmonizerService(policy_fusion=self.policy.get("fusion"))
         self.calibration_report = self.rank_harmonizer.fit_calibration(
@@ -108,8 +113,11 @@ class OrthoKitEngine:
         clearances = self.sterile_stock.filter_candidates(
             verdicts=verdicts,
             reference_date=ref_date,
+            tagged=tagged,
             requested_spec_mm=tagged.requested_spec_mm,
             historical_spec_samples=req.historical_spec_samples,
+            historical_structured_samples=req.historical_structured_samples,
+            kit_docs=self.kit_docs,
         )
 
         def _compute_ranking():

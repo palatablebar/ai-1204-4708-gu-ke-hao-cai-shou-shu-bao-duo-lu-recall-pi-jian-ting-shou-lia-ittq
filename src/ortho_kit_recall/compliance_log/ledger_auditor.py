@@ -140,3 +140,16 @@ class ComplianceLedgerAuditor:
 
     def format_selected_kits(self, plan: QuotaPlan) -> tuple[dict[str, object], ...]:
         return tuple(item.to_dict() for item in plan.allocations)
+
+    def collect_spec_adjudications(
+        self,
+        clearances: Mapping[str, StockClearance],
+    ) -> tuple[dict[str, object], ...]:
+        """汇总各候选包的规格两级裁决依据，写入合规回执供追溯。"""
+        records: list[dict[str, object]] = []
+        for kit_id in sorted(clearances.keys()):
+            adjudication = clearances[kit_id].spec_adjudication
+            if adjudication is None:
+                continue
+            records.append(adjudication.to_dict())
+        return tuple(records)

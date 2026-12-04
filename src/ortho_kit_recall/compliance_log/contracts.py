@@ -71,6 +71,7 @@ class ComplianceReceipt:
     selected_kits: tuple[dict[str, Any], ...]
     blocked_kits: tuple[InterceptionRecord, ...]
     metrics: SafeRetrievalMetrics
+    spec_adjudications: tuple[dict[str, Any], ...] = ()
     note: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -83,6 +84,7 @@ class ComplianceReceipt:
             "cache_status": self.cache_status,
             "selected_kits": list(self.selected_kits),
             "blocked_kits": [item.to_dict() for item in self.blocked_kits],
+            "spec_adjudications": list(self.spec_adjudications),
             "metrics": self.metrics.to_dict(),
             "note": self.note,
         }

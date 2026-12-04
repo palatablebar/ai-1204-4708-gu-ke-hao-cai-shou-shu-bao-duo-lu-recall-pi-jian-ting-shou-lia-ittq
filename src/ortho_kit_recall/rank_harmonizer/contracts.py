@@ -47,6 +47,8 @@ class RankedKitCandidate:
     calibrated_prob: float
     available_qty: int
     spec_z_score: float
+    spec_rerank_penalty: float = 0.0
+    spec_small_sample: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -65,6 +67,8 @@ class RankedKitCandidate:
             "calibrated_prob": round(self.calibrated_prob, 4),
             "available_qty": self.available_qty,
             "spec_z_score": round(self.spec_z_score, 4),
+            "spec_rerank_penalty": round(self.spec_rerank_penalty, 6),
+            "spec_small_sample": self.spec_small_sample,
         }
 
 

@@ -21,6 +21,7 @@ class ProcedureRequisition:
     vendor_weights: dict[str, float] = field(default_factory=dict)
     strict_anatomy_only: bool = False
     historical_spec_samples: tuple[float, ...] = ()
+    historical_structured_samples: tuple[dict[str, Any], ...] = ()
     relevant_kit_ids: tuple[str, ...] = ()
 
     @classmethod
@@ -29,6 +30,9 @@ class ProcedureRequisition:
         weights = {str(k): float(v) for k, v in raw_weights.items()}
         raw_samples = payload.get("historical_spec_samples") or []
         samples = tuple(float(x) for x in raw_samples)
+        structured = tuple(
+            dict(item) for item in (payload.get("historical_structured_samples") or [])
+        )
         raw_rel = payload.get("relevant_kit_ids") or []
         rel_ids = tuple(str(x) for x in raw_rel)
         spec_val = payload.get("requested_spec_mm")
@@ -42,6 +46,7 @@ class ProcedureRequisition:
             vendor_weights=weights,
             strict_anatomy_only=bool(payload.get("strict_anatomy_only", False)),
             historical_spec_samples=samples,
+            historical_structured_samples=structured,
             relevant_kit_ids=rel_ids,
         )
 
@@ -53,6 +58,19 @@ class ProcedureRequisition:
             "requested_spec_mm": self.requested_spec_mm,
             "vendor_weights": sorted(self.vendor_weights.items()),
             "strict_anatomy_only": self.strict_anatomy_only,
+            # 历史样本（含补录）纳入指纹：补录同类样本导致规格改判时，旧配额缓存自然失效。
+            "historical_spec_samples": tuple(round(float(x), 6) for x in self.historical_spec_samples),
+            "historical_structured_samples": tuple(
+                sorted(
+                    (
+                        str(item.get("anatomy", "unknown")),
+                        str(item.get("procedure_family", "unknown")),
+                        str(item.get("material", "unknown")),
+                        round(float(item["measured_spec"]), 6),
+                    )
+                    for item in self.historical_structured_samples
+                )
+            ),
         }
         raw = json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()[:16]

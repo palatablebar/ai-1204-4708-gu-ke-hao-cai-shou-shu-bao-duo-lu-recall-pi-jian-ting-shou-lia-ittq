@@ -52,6 +52,7 @@ class ComplianceLogService:
         )
         blocked = self._auditor.collect_interceptions(verdicts=verdicts, clearances=clearances)
         selected = self._auditor.format_selected_kits(plan)
+        spec_adjudications = self._auditor.collect_spec_adjudications(clearances)
 
         raw_id = f"{plan.requisition_id}:{plan.license_digest}:{plan.stock_digest}:{plan.cache_status}"
         receipt_id = "RCPT-" + hashlib.sha256(raw_id.encode("utf-8")).hexdigest()[:12].upper()
@@ -66,6 +67,7 @@ class ComplianceLogService:
             selected_kits=selected,
             blocked_kits=blocked,
             metrics=metrics,
+            spec_adjudications=spec_adjudications,
             note=plan.note,
         )
         self._ledger.record_compliance_receipt(receipt.to_dict())
