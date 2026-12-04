@@ -1,0 +1,53 @@
+{
+  "engine_version": "1.0.0",
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75,
+    "lexical_top_k": 15,
+    "vector_top_k": 15
+  },
+  "fusion": {
+    "rrf_k": 60,
+    "rrf_weight": 0.6,
+    "quantile_weight": 0.4,
+    "temperature_bounds": [0.25, 5.0],
+    "default_temperature": 1.65,
+    "calibration_bins": 5,
+    "ood_min_cosine": 0.34,
+    "ood_min_calibrated_prob": 0.42,
+    "ood_min_anatomy_overlap": 0.2
+  },
+  "license_priority": {
+    "NATIONAL_RECALL": 100,
+    "PROVINCIAL_SUSPEND": 80,
+    "HOSPITAL_HOLD": 60,
+    "LOT_QUARANTINE": 50,
+    "RESTRICTED_USE": 30,
+    "ADVISORY_WATCH": 10,
+    "CLEAR": 0
+  },
+  "sterile_stock": {
+    "min_shelf_life_days": 14,
+    "max_spec_zscore": 3.2,
+    "default_reference_date": "2026-06-15"
+  },
+  "quota_policy": {
+    "primary_vendor_share": 0.65,
+    "secondary_vendor_share": 0.35,
+    "cache_ttl_seconds": 3600
+  },
+  "calibration_reference_pairs": [
+    {"raw_logit": 3.4, "label": 1},
+    {"raw_logit": 3.1, "label": 0},
+    {"raw_logit": 2.8, "label": 1},
+    {"raw_logit": 2.5, "label": 0},
+    {"raw_logit": 2.1, "label": 1},
+    {"raw_logit": 1.8, "label": 0},
+    {"raw_logit": 1.4, "label": 1},
+    {"raw_logit": -1.6, "label": 0},
+    {"raw_logit": -2.2, "label": 1},
+    {"raw_logit": -2.7, "label": 0},
+    {"raw_logit": -3.1, "label": 0},
+    {"raw_logit": -3.4, "label": 0}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "notice_batch_id": "NMPA-2026-Q2-ORTHO",
+  "rules": [
+    {
+      "rule_id": "RULE-ADVISORY-ANKLE-01",
+      "scope_type": "KIT",
+      "target_id": "KIT-ANKLE-FUS-01",
+      "rule_type": "ADVISORY_WATCH",
+      "priority": 10,
+      "action": "WARN",
+      "reason": "踝关节螺钉扭矩说明书修订提示",
+      "issued_at": "2026-05-10T08:00:00Z",
+      "active": true
+    },
+    {
+      "rule_id": "RULE-NAT-RECALL-ANKLE-02",
+      "scope_type": "KIT",
+      "target_id": "KIT-ANKLE-FUS-01",
+      "rule_type": "NATIONAL_RECALL",
+      "priority": 100,
+      "action": "BLOCK",
+      "reason": "国家药监局一级应急召回：包装无菌屏障抽检不合格",
+      "issued_at": "2026-06-01T09:30:00Z",
+      "active": true
+    },
+    {
+      "rule_id": "RULE-HOSP-HOLD-ANKLE-03",
+      "scope_type": "LICENSE",
+      "target_id": "GXZZ-20203130199",
+      "rule_type": "HOSPITAL_HOLD",
+      "priority": 60,
+      "action": "BLOCK",
+      "reason": "院内医工部临时冻结使用",
+      "issued_at": "2026-05-28T14:00:00Z",
+      "active": true
+    },
+    {
+      "rule_id": "RULE-RESTRICT-HIP-REV-01",
+      "scope_type": "KIT",
+      "target_id": "KIT-HIP-REV-03",
+      "rule_type": "RESTRICTED_USE",
+      "priority": 30,
+      "action": "RESTRICT",
+      "reason": "仅限副主任医师及以上职称主刀的翻修手术申领",
+      "issued_at": "2026-04-12T10:00:00Z",
+      "active": true
+    },
+    {
+      "rule_id": "RULE-ADVISORY-KNEE-PS-01",
+      "scope_type": "KIT",
+      "target_id": "KIT-KNEE-PS-01",
+      "rule_type": "ADVISORY_WATCH",
+      "priority": 10,
+      "action": "WARN",
+      "reason": "关注聚乙烯衬垫批次灭菌温控记录复核",
+      "issued_at": "2026-05-19T11:15:00Z",
+      "active": true
+    },
+    {
+      "rule_id": "RULE-LOT-QUAR-HIP01-B",
+      "scope_type": "LOT",
+      "target_id": "LOT-HIP01-B",
+      "rule_type": "LOT_QUARANTINE",
+      "priority": 50,
+      "action": "BLOCK_LOT",
+      "reason": "近效期灭菌批号隔离复检",
+      "issued_at": "2026-06-10T07:45:00Z",
+      "active": true
+    }
+  ]
+}

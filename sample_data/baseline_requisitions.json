@@ -1,0 +1,46 @@
+{
+  "scenario": "baseline_or_schedule",
+  "reference_date": "2026-06-15",
+  "requisitions": [
+    {
+      "requisition_id": "REQ-20260615-001",
+      "or_room": "OR-03",
+      "procedure_text": "右侧股骨颈骨折初次生物型全髋关节置换术 THA 钛合金柄 52mm",
+      "demand_qty": 7,
+      "top_k": 3,
+      "vendor_weights": {"V-AKMED": 0.5, "V-CHUNLI": 0.3, "V-WEIGAO": 0.2},
+      "requested_spec_mm": 52.5,
+      "relevant_kit_ids": ["KIT-HIP-TI-01", "KIT-HIP-CER-02"]
+    },
+    {
+      "requisition_id": "REQ-20260615-002",
+      "or_room": "OR-05",
+      "procedure_text": "重度膝骨关节炎后稳定型全膝置换 TKA 钴铬钼假体",
+      "demand_qty": 5,
+      "top_k": 3,
+      "vendor_weights": {"V-AKMED": 0.6, "V-WEIGAO": 0.4},
+      "requested_spec_mm": 65.5,
+      "relevant_kit_ids": ["KIT-KNEE-PS-01", "KIT-KNEE-CR-02"]
+    },
+    {
+      "requisition_id": "REQ-20260615-003",
+      "or_room": "OR-08",
+      "procedure_text": "L4-L5腰椎滑脱后路椎弓根螺钉内固定及TLIF椎间融合术",
+      "demand_qty": 6,
+      "top_k": 3,
+      "vendor_weights": {"V-WEIGAO": 0.55, "V-SANYOU": 0.45},
+      "requested_spec_mm": 6.5,
+      "relevant_kit_ids": ["KIT-SPINE-PED-01", "KIT-SPINE-CAGE-02"]
+    },
+    {
+      "requisition_id": "REQ-20260615-004",
+      "or_room": "OR-11",
+      "procedure_text": "左股骨远端粉碎性骨折切开复位钛合金解剖锁定钢板内固定 ORIF",
+      "demand_qty": 4,
+      "top_k": 3,
+      "vendor_weights": {"V-DAZHOU": 0.65, "V-WEIGAO": 0.35},
+      "requested_spec_mm": 196.0,
+      "relevant_kit_ids": ["KIT-TRAUMA-FEM-01"]
+    }
+  ]
+}

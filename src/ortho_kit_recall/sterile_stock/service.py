@@ -1,0 +1,67 @@
+"""M4 中心库房灭菌库存校验与规格标准化服务门面。"""
+
+from __future__ import annotations
+
+from typing import Iterable
+
+from ortho_kit_recall.core.implant_ledger import ImplantLedger, LedgerDigest
+from ortho_kit_recall.license_sentinel.contracts import LicenseVerdict
+
+from .contracts import SpecZScoreSummary, SterileLotRecord, StockClearance
+from .lot_validator import SterileLotValidator, WelfordRunningStats
+
+
+class SterileStockService:
+    """结合 SQLite 库存台账与资质裁决，执行灭菌效期过滤和规格偏差评估。"""
+
+    def __init__(
+        self,
+        ledger: ImplantLedger,
+        min_shelf_life_days: int = 14,
+        max_spec_zscore: float = 3.2,
+    ) -> None:
+        self._ledger = ledger
+        self._validator = SterileLotValidator(
+            min_shelf_life_days=min_shelf_life_days,
+            max_spec_zscore=max_spec_zscore,
+        )
+
+    def list_lots(self, kit_id: str | None = None) -> list[SterileLotRecord]:
+        rows = self._ledger.list_sterile_lots(kit_id=kit_id)
+        return [SterileLotRecord.from_dict(row) for row in rows]
+
+    def update_lot_inventory(self, lot_id: str, available_qty: int, status: str = "AVAILABLE") -> LedgerDigest:
+        return self._ledger.update_lot_stock(lot_id=lot_id, available_qty=available_qty, status=status.upper())
+
+    def standardize_measurements(
+        self,
+        samples: Iterable[float],
+        target_value: float,
+    ) -> SpecZScoreSummary:
+        stats = WelfordRunningStats()
+        stats.extend(samples)
+        return stats.standardize(target_value, max_abs_z=self._validator.max_spec_zscore)
+
+    def filter_candidates(
+        self,
+        verdicts: dict[str, LicenseVerdict],
+        reference_date: str,
+        requested_spec_mm: float | None = None,
+        historical_spec_samples: Iterable[float] = (),
+    ) -> dict[str, StockClearance]:
+        lots_by_kit: dict[str, list[SterileLotRecord]] = {}
+        for lot in self.list_lots():
+            lots_by_kit.setdefault(lot.kit_id, []).append(lot)
+
+        sample_tuple = tuple(historical_spec_samples)
+        clearances: dict[str, StockClearance] = {}
+        for kit_id, verdict in verdicts.items():
+            clearances[kit_id] = self._validator.evaluate_kit_stock(
+                kit_id=kit_id,
+                lots=lots_by_kit.get(kit_id, ()),
+                verdict=verdict,
+                reference_date=reference_date,
+                requested_spec_mm=requested_spec_mm,
+                historical_spec_samples=sample_tuple,
+            )
+        return clearances

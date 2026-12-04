@@ -1,0 +1,49 @@
+{
+  "scenario": "degraded_edge_cases",
+  "reference_date": "2026-06-15",
+  "requisitions": [
+    {
+      "requisition_id": "REQ-DEG-OOD-001",
+      "or_room": "OR-19",
+      "procedure_text": "经导管主动脉瓣置换术 TAVR 心脏瓣膜支架植入",
+      "demand_qty": 2,
+      "top_k": 3,
+      "vendor_weights": {"V-AKMED": 0.5, "V-WEIGAO": 0.5},
+      "requested_spec_mm": 26.0,
+      "relevant_kit_ids": []
+    },
+    {
+      "requisition_id": "REQ-DEG-SUSP-002",
+      "or_room": "OR-12",
+      "procedure_text": "右踝关节创伤性关节炎踝关节融合锁定螺钉内固定术",
+      "demand_qty": 3,
+      "top_k": 3,
+      "vendor_weights": {"V-CHUNLI": 1.0},
+      "requested_spec_mm": 6.5,
+      "relevant_kit_ids": ["KIT-ANKLE-FUS-01"],
+      "strict_anatomy_only": true
+    },
+    {
+      "requisition_id": "REQ-DEG-EXP-003",
+      "or_room": "OR-07",
+      "procedure_text": "复杂骨盆骨折切开复位骨盆重建锁定钛板内固定术",
+      "demand_qty": 3,
+      "top_k": 2,
+      "vendor_weights": {"V-DAZHOU": 1.0},
+      "requested_spec_mm": 148.0,
+      "relevant_kit_ids": ["KIT-PELVIS-REC-01"],
+      "strict_anatomy_only": true
+    },
+    {
+      "requisition_id": "REQ-DEG-OFFSET-004",
+      "or_room": "OR-09",
+      "procedure_text": "关节镜肩袖撕裂双排PEEK缝线锚钉修复术",
+      "demand_qty": 5,
+      "top_k": 2,
+      "vendor_weights": {"V-DAZHOU": 0.7, "V-WEIGAO": 0.3},
+      "requested_spec_mm": 4.5,
+      "historical_spec_samples": [1000000004.4, 1000000004.5, 1000000004.6, 1000000004.5],
+      "relevant_kit_ids": []
+    }
+  ]
+}
